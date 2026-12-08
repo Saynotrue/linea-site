@@ -236,7 +236,7 @@
             </svg>
           </div>
           <h3>한국어 번역</h3>
-          <p>외국어 가사 아래에 한국어 번역이 붙어요. Azure 번역 키(무료)를 넣으면 곡 전체를 보고 말투를 맞춘 번역으로 바뀌고, 한 번 번역한 곡은 저장해 두고 바로 다시 보여 줘요.</p>
+          <p>외국어 가사 아래에 한국어 번역이 붙어요. Gemini API 키(무료)를 넣으면 곡 전체를 이해한 자연스러운 번역으로 바뀌고(번역 버튼에 AI 표시), 한 번 번역한 곡은 저장해 두고 바로 다시 보여 줘요.</p>
         </article>
 
         <article class="card reveal">
@@ -572,14 +572,13 @@
         </article>
 
         <article class="card reveal">
-          <h3>Azure 번역 켜기 (무료, 매월 200만 자)</h3>
+          <h3>Gemini 번역 켜기 (무료)</h3>
           <ol class="list numbered">
-            <li><a href="https://portal.azure.com/" target="_blank" rel="noopener">Azure Portal</a>에 가입하고 로그인</li>
-            <li>검색창에 Translator → <b>Marketplace의 Translator</b> → 만들기 (지역 Korea Central, 가격 책정 계층 <b>Free F0</b>)</li>
-            <li>리소스 → 키 및 엔드포인트에서 <b>키 1</b>과 <b>위치/지역</b> 확인</li>
-            <li>트레이 아이콘 → 설정 → <b>Azure Translator 키</b>에 키와 지역을 넣고 저장</li>
+            <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>에 구글 계정으로 로그인 (카드 등록 필요 없음)</li>
+            <li><b>API 키 만들기</b>를 누르고 키(<b>AQ.</b>로 시작) 복사</li>
+            <li>트레이 아이콘 → 설정 → <b>Gemini API 키</b>에 붙여 넣고 저장</li>
           </ol>
-          <p class="muted">키는 이 컴퓨터에만 암호화해 저장돼요. 무료 F0는 한도를 넘어도 요금이 나가지 않고, 그달은 구글 번역으로 바뀌어요.</p>
+          <p class="muted">키는 이 컴퓨터에만 암호화해 저장돼요. 결제를 연결하지 않은 무료 등급은 요금이 나가지 않고, 하루 한도를 넘으면 다음 날까지 구글 번역으로 바뀌어요. 무료 등급에서 보낸 가사는 Google이 서비스 개선에 쓸 수 있어요.</p>
         </article>
 
         <article class="card reveal">
@@ -643,7 +642,7 @@
         </details>
         <details class="reveal">
           <summary>어떤 정보가 밖으로 나가나요?</summary>
-          <p>가사 검색을 위해 곡 제목과 가수 이름을 가사 제공처(lrclib 등)에 보내요. 번역을 켜면 가사를 구글 번역으로, Azure 키를 넣었으면 Microsoft Azure로 보내요. 번역한
+          <p>가사 검색을 위해 곡 제목과 가수 이름을 가사 제공처(lrclib 등)에 보내요. 번역을 켜면 가사를 구글 번역으로, Gemini 키를 넣었으면 Google Gemini API로도 보내요. 번역한
             곡은 이 컴퓨터에만 저장돼요. 영상은 유튜브 퍼가기 플레이어로
             받아 와요. 위젯과 브라우저 사이의 통신은 로컬(127.0.0.1)에서만 이뤄져요.</p>
         </details>
