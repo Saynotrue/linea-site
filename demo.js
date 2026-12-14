@@ -469,7 +469,7 @@
   const eqVar = new Array(10).fill(0);
   const BANDS = [[1, 2], [2, 3], [3, 5], [5, 8], [8, 12], [12, 18], [18, 26], [26, 38], [38, 55], [55, 80]];
   // 앱(1.4.2)과 같은 방식: 막대마다 최근 평균에서 튄 정도를 그 막대의 흔들림 폭 기준으로 보여 줌 (저음·고음이 같은 기준)
-  //   0.7을 넘으면 꼭대기로 갈수록 천천히 다가가고, 화면 높이는 한 번 더 부드럽게 따라감
+  //   0.7을 넘으면 꼭대기로 갈수록 천천히 다가감 (꼭대기에 덜 붙게)
   const KNEE = 0.7;
   const softTop = x => x <= KNEE ? x : KNEE + (1 - KNEE) * (1 - Math.exp(-(x - KNEE) / (1 - KNEE)));
   const ease = (from, to, dt, upMs, downMs) => from + (to - from) * (1 - Math.exp(-dt / (to > from ? upMs : downMs)));
@@ -502,7 +502,8 @@
         eqMean[i] = null;
         eqLevel[i] = 0;
       }
-      eqVals[i] = ease(eqVals[i], Math.min(1, target), dt, 60, 160);
+      // 실제 소리는 위에서 이미 부드럽게 따라갔으므로 그대로, 흉내일 때만 올라갈 때 빠르게·내려올 때 천천히 (앱과 같은 느낌)
+      eqVals[i] = bins ? Math.min(1, target) : ease(eqVals[i], Math.min(1, target), dt, 45, 110);
       eqBars[i].style.height = `${(0.45 + eqVals[i] * 1.45).toFixed(3)}cqw`;
     }
     // 바 위젯 막대도 같은 값 (높이 비율이 같아 두 이퀄라이저가 똑같이 움직임)
