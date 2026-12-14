@@ -463,8 +463,16 @@
   // 바 위젯 막대 색: 아이콘 색(분홍 → 보라 → 파랑 → 초록)을 10개에 고르게
   const MINI_COLORS = ['#f2788a', '#e070a0', '#c66fb0', '#a873c4', '#9b5bd0', '#7c86d4', '#6fa3e0', '#74c0ef', '#6cc7b8', '#5fd08f'];
   miniBars.forEach((el, i) => { el.style.background = MINI_COLORS[i] || '#fff'; });
-  const eqVals = new Array(10).fill(0);
+  const eqVals = new Array(10).fill(0);   // 화면에 보이는 높이 비율 (0~1)
+  const eqLevel = new Array(10).fill(0);  // 소리 세기를 부드럽게 따라간 값
+  const eqMean = new Array(10).fill(null);
+  const eqVar = new Array(10).fill(0);
   const BANDS = [[1, 2], [2, 3], [3, 5], [5, 8], [8, 12], [12, 18], [18, 26], [26, 38], [38, 55], [55, 80]];
+  // 앱(1.4.2)과 같은 방식: 막대마다 최근 평균에서 튄 정도를 그 막대의 흔들림 폭 기준으로 보여 줌 (저음·고음이 같은 기준)
+  //   0.7을 넘으면 꼭대기로 갈수록 천천히 다가가고, 화면 높이는 한 번 더 부드럽게 따라감
+  const KNEE = 0.7;
+  const softTop = x => x <= KNEE ? x : KNEE + (1 - KNEE) * (1 - Math.exp(-(x - KNEE) / (1 - KNEE)));
+  const ease = (from, to, dt, upMs, downMs) => from + (to - from) * (1 - Math.exp(-dt / (to > from ? upMs : downMs)));
   function updateEq(t, dt) {
     const bins = audio.spectrum();
     const s = song();
@@ -476,15 +484,26 @@
           const [a, b] = BANDS[i];
           let peak = 0;
           for (let k = a; k < b; k++) peak = Math.max(peak, bins[k]);
-          target = Math.max(0, (peak - 60) / 170) * (1 + i * 0.12);
+          eqLevel[i] = ease(eqLevel[i], peak, dt, 45, 110);
+          const v = eqLevel[i];
+          const k = 1 - Math.exp(-dt / 1500);
+          if (eqMean[i] === null || v === 0) { eqMean[i] = v; eqVar[i] = 0; }
+          eqMean[i] += (v - eqMean[i]) * k;
+          eqVar[i] += ((v - eqMean[i]) ** 2 - eqVar[i]) * k;
+          const z = (v - eqMean[i]) / Math.max(3, Math.sqrt(eqVar[i]));
+          target = softTop(Math.max(0, (0.25 + z * 0.55) * Math.min(1, v / 30)));
         } else {
-          const kickPulse = Math.pow(1 - beat, 4) * (i < 3 ? 1 : 0.35);
-          target = 0.25 + kickPulse * 0.7 + 0.3 * Math.abs(Math.sin(t * (2.1 + i * 0.73) + i * 1.7));
+          // 소리를 끈 상태: 박자에 맞춰 흉내 (킥은 저음, 하이햇은 엇박에 고음)
+          const kickPulse = Math.pow(1 - beat, 4) * (i < 4 ? 1 : 0.3);
+          const hatPulse = Math.pow(1 - ((beat + 0.5) % 1), 6) * (i >= 6 ? 0.8 : 0);
+          target = softTop(0.2 + kickPulse * 0.6 + hatPulse * 0.6 + 0.2 * Math.abs(Math.sin(t * (2.1 + i * 0.73) + i * 1.7)));
         }
+      } else {
+        eqMean[i] = null;
+        eqLevel[i] = 0;
       }
-      const tau = target > eqVals[i] ? 45 : 110; // 올라갈 때 빠르게, 내려올 때 천천히 (앱과 같은 느낌)
-      eqVals[i] += (target - eqVals[i]) * (1 - Math.exp(-dt / tau));
-      eqBars[i].style.height = `${(0.45 + Math.min(1, eqVals[i]) * 1.45).toFixed(3)}cqw`;
+      eqVals[i] = ease(eqVals[i], Math.min(1, target), dt, 60, 160);
+      eqBars[i].style.height = `${(0.45 + eqVals[i] * 1.45).toFixed(3)}cqw`;
     }
     // 바 위젯 막대도 같은 값 (높이 비율이 같아 두 이퀄라이저가 똑같이 움직임)
     miniBars.forEach((el, i) => { el.style.height = `${(4 + Math.min(1, eqVals[i]) * 14).toFixed(1)}px`; });
